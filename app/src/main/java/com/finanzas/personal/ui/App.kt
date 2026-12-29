@@ -61,7 +61,7 @@ fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () 
             composable("Movimientos") { Movimientos(vm, ocultar) }
             composable("Cuentas") { Cuentas(vm, ocultar) }
             composable("Estadísticas") { Vacio("Estadísticas", "Los gráficos llegan en la Etapa 4.") }
-            composable("Más") { Mas(modo, onModo) }
+            composable("Más") { Mas(modo, onModo) { Planificacion(vm, ocultar) } }
         }
     }
     if (aviso) FormMovimiento(vm, null) { aviso = false }
@@ -91,7 +91,8 @@ fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
 private fun Vacio(titulo: String, mensaje: String) = Pantalla(titulo) { Tarjeta("Sin datos") { Text(mensaje) } }
 
 @Composable
-private fun Mas(modo: String, onModo: (String) -> Unit) = Pantalla("Más") {
+private fun Mas(modo: String, onModo: (String) -> Unit, plan: @Composable () -> Unit) = Pantalla("Más") {
+    plan()
     Tarjeta("Apariencia") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Sistema", "Claro", "Oscuro").forEach {
@@ -99,5 +100,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit) = Pantalla("Más") {
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.3.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.4.0 · Gratis, sin publicidad · COP") }
 }

@@ -51,6 +51,8 @@ fun Fila(m: Movimiento, cuenta: String, ocultar: Boolean, onClick: () -> Unit) {
 fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
     val cuentas by vm.cuentas.collectAsState()
     val movs by vm.movimientos.collectAsState()
+    val metas by vm.metas.collectAsState()
+    val presupuestos by vm.presupuestos.collectAsState()
     var editar by remember { mutableStateOf<Movimiento?>(null) }
     val mes = movs.filter { it.fecha.startsWith(hoy().toString().take(7)) }
     val gastos = total("Gasto", mes)
@@ -70,6 +72,8 @@ fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
                 }
                 Text(dinero(cuentas.sumOf { saldo(it, movs) }, ocultar),
                     style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                val reservado = metas.sumOf { it.ahorrado }
+                Text("Reservado: ${dinero(reservado, ocultar)} · Disponible: ${dinero(cuentas.sumOf { saldo(it, movs) } - reservado, ocultar)}")
                 Text("Balance del mes: ${dinero(total("Ingreso", mes) - gastos, ocultar)}")
             }
         }
@@ -88,6 +92,10 @@ fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
                     Text("$nombre · ${v * 100 / gastos}%")
                     LinearProgressIndicator({ v.toFloat() / gastos }, Modifier.fillMaxWidth())
                 }
+        }
+        presupuestos.forEach { p ->
+            Avance(p.categoria, mes.filter { it.tipo == "Gasto" && it.categoria == p.categoria }.sumOf { it.valor },
+                p.limite, ocultar, true)
         }
         Text("Últimos movimientos", style = MaterialTheme.typography.titleMedium)
         if (movs.isEmpty()) Tarjeta("Todo listo para empezar") { Text("Crea una cuenta y toca + para registrar.") }

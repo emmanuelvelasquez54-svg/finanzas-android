@@ -19,7 +19,7 @@ fun hoy(): LocalDate = LocalDate.now(ZoneId.of("America/Bogota"))
 fun dinero(v: Long, ocultar: Boolean) = if (ocultar) "••••••" else formatoCop(v)
 
 @Composable
-private fun Selector(titulo: String, opciones: List<String>, valor: String, onValor: (String) -> Unit) {
+fun Selector(titulo: String, opciones: List<String>, valor: String, onValor: (String) -> Unit) {
     var abierto by remember { mutableStateOf(false) }
     Box {
         OutlinedButton({ abierto = true }, Modifier.fillMaxWidth()) { Text("$titulo: $valor") }
@@ -30,7 +30,7 @@ private fun Selector(titulo: String, opciones: List<String>, valor: String, onVa
 }
 
 @Composable
-private fun Campo(titulo: String, valor: String, numero: Boolean = false, onValor: (String) -> Unit) =
+fun Campo(titulo: String, valor: String, numero: Boolean = false, onValor: (String) -> Unit) =
     OutlinedTextField(
         valor, { onValor(if (numero) it.filter(Char::isDigit).take(13) else it) },
         Modifier.fillMaxWidth(), label = { Text(titulo) }, singleLine = true,
@@ -38,7 +38,7 @@ private fun Campo(titulo: String, valor: String, numero: Boolean = false, onValo
     )
 
 @Composable
-private fun Dialogo(titulo: String, valido: Boolean, cerrar: () -> Unit, guardar: () -> Unit,
+fun Dialogo(titulo: String, valido: Boolean, cerrar: () -> Unit, guardar: () -> Unit,
                     contenido: @Composable ColumnScope.() -> Unit) = AlertDialog(
     onDismissRequest = cerrar,
     title = { Text(titulo) },

@@ -5,6 +5,8 @@ Tu dinero, bajo control. Android, Kotlin, Compose, COP.
 Hecho: cuentas, ingresos, gastos, transferencias, edición, búsqueda y filtro.
 Pendiente: categorías propias, ajustes, reembolsos, duplicar, etiquetas, comprobantes, archivar cuentas.
 
+Etapa 3 (parcial): presupuestos mensuales por categoría y metas de ahorro.
+
 ## Arquitectura
 Compose + ViewModel + Room; reglas en `domain/`.
 
