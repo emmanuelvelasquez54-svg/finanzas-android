@@ -65,7 +65,7 @@ fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
             shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Saldo total", Modifier.weight(1f))
+                    Text("Saldo neto", Modifier.weight(1f))
                     IconButton(onOcultar) {
                         Icon(if (ocultar) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "Ocultar saldos")
                     }
@@ -73,7 +73,8 @@ fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
                 Text(dinero(cuentas.sumOf { saldo(it, movs) }, ocultar),
                     style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 val reservado = metas.sumOf { it.ahorrado }
-                Text("Reservado: ${dinero(reservado, ocultar)} · Disponible: ${dinero(cuentas.sumOf { saldo(it, movs) } - reservado, ocultar)}")
+                Text("Reservado: ${dinero(reservado, ocultar)} · Disponible: ${dinero(cuentas.filter { it.tipo != TARJETA }.sumOf { saldo(it, movs) } - reservado, ocultar)}")
+                Text("Deuda en tarjetas: ${dinero(-cuentas.filter { it.tipo == TARJETA }.sumOf { saldo(it, movs) }, ocultar)}")
                 Text("Balance del mes: ${dinero(total("Ingreso", mes) - gastos, ocultar)}")
             }
         }

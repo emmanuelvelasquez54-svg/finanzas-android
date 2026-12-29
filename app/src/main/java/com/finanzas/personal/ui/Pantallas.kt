@@ -59,6 +59,12 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
             title = { Text("Primero crea una cuenta") }, text = { Text("Hazlo en la sección Cuentas.") })
         return
     }
+    if (previo?.tipo == "Ajuste") {
+        AlertDialog(cerrar, { TextButton(cerrar) { Text("Cerrar") } },
+            dismissButton = { TextButton({ vm.borrar(previo); cerrar() }) { Text("Eliminar", color = Rojo) } },
+            title = { Text("Ajuste de saldo") }, text = { Text("${formatoCop(previo.valor)} · ${previo.fecha}") })
+        return
+    }
     fun nombre(id: Long?) = cuentas.find { it.id == id }?.nombre
     var tipo by remember { mutableStateOf(previo?.tipo ?: "Gasto") }
     var valor by remember { mutableStateOf(previo?.valor?.toString() ?: "") }
@@ -133,31 +139,3 @@ fun Movimientos(vm: FinanzasViewModel, ocultar: Boolean) {
     editar?.let { FormMovimiento(vm, it) { editar = null } }
 }
 
-@Composable
-fun Cuentas(vm: FinanzasViewModel, ocultar: Boolean) {
-    val cuentas by vm.cuentas.collectAsState()
-    val movs by vm.movimientos.collectAsState()
-    var nueva by remember { mutableStateOf(false) }
-    Pantalla("Cuentas") {
-        Button({ nueva = true }) { Text("Crear cuenta") }
-        cuentas.forEach { c ->
-            Tarjeta("${c.nombre} · ${c.tipo}") {
-                Text(dinero(saldo(c, movs), ocultar), style = MaterialTheme.typography.headlineSmall)
-            }
-        }
-    }
-    if (nueva) {
-        var nombre by remember { mutableStateOf("") }
-        var tipo by remember { mutableStateOf("Efectivo") }
-        var inicial by remember { mutableStateOf("") }
-        val libre = nombre.isNotBlank() && cuentas.none { it.nombre.equals(nombre.trim(), true) }
-        Dialogo("Nueva cuenta", libre, { nueva = false }, {
-            vm.guardar(Cuenta(0, nombre.trim(), tipo, inicial.toLongOrNull() ?: 0))
-        }) {
-            Campo("Nombre", nombre) { nombre = it }
-            Selector("Tipo", listOf("Efectivo", "Ahorros", "Corriente", "Nequi", "Daviplata",
-                "Billetera digital", "Otra"), tipo) { tipo = it }
-            Campo("Saldo inicial", inicial, true) { inicial = it }
-        }
-    }
-}

@@ -9,7 +9,8 @@ import org.json.JSONObject
 suspend fun crearRespaldo(dao: FinanzasDao): String = JSONObject()
     .put("version", 1)
     .put("cuentas", JSONArray(dao.cuentas().first().map {
-        JSONObject().put("id", it.id).put("nombre", it.nombre).put("tipo", it.tipo).put("inicial", it.saldoInicial) }))
+        JSONObject().put("id", it.id).put("nombre", it.nombre).put("tipo", it.tipo).put("inicial", it.saldoInicial)
+            .put("cupo", it.cupo).put("corte", it.corte).put("pago", it.pago) }))
     .put("movimientos", JSONArray(dao.movimientos().first().map {
         JSONObject().put("id", it.id).put("tipo", it.tipo).put("valor", it.valor).put("cuenta", it.cuentaId)
             .put("destino", it.destinoId ?: 0L).put("categoria", it.categoria)
@@ -31,7 +32,8 @@ suspend fun restaurarRespaldo(db: Base, texto: String) {
     val j = JSONObject(texto)
     require(j.getInt("version") == 1)
     // Se lee todo antes de borrar: un archivo dañado no toca los datos.
-    val cuentas = j.lista("cuentas") { Cuenta(it.getLong("id"), it.getString("nombre"), it.getString("tipo"), it.getLong("inicial")) }
+    val cuentas = j.lista("cuentas") { Cuenta(it.getLong("id"), it.getString("nombre"), it.getString("tipo"), it.getLong("inicial"),
+        it.optLong("cupo"), it.optInt("corte"), it.optInt("pago")) }
     val movs = j.lista("movimientos") {
         Movimiento(it.getLong("id"), it.getString("tipo"), it.getLong("valor"), it.getLong("cuenta"),
             it.getLong("destino").takeIf { d -> d != 0L }, it.getString("categoria"),

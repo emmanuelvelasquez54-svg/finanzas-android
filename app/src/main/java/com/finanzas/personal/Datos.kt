@@ -39,7 +39,7 @@ interface FinanzasDao {
     @Query("DELETE FROM Meta") suspend fun vaciarMetas()
 }
 
-@Database(entities = [Cuenta::class, Movimiento::class, Presupuesto::class, Meta::class, Deuda::class, Pago::class], version = 3, exportSchema = false)
+@Database(entities = [Cuenta::class, Movimiento::class, Presupuesto::class, Meta::class, Deuda::class, Pago::class], version = 4, exportSchema = false)
 abstract class Base : RoomDatabase() { abstract fun dao(): FinanzasDao }
 
 private val migracion = object : Migration(1, 2) {
@@ -56,8 +56,16 @@ private val migracion3 = object : Migration(2, 3) {
     }
 }
 
+private val migracion4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("cupo", "corte", "pago").forEach {
+            db.execSQL("ALTER TABLE `Cuenta` ADD COLUMN `$it` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+}
+
 class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
-    private val db = Room.databaseBuilder(app, Base::class.java, "finanzas.db").addMigrations(migracion, migracion3).build()
+    private val db = Room.databaseBuilder(app, Base::class.java, "finanzas.db").addMigrations(migracion, migracion3, migracion4).build()
     private val dao = db.dao()
     var aviso by mutableStateOf("")
         private set
