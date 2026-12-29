@@ -18,6 +18,10 @@ suspend fun crearRespaldo(dao: FinanzasDao): String = JSONObject()
         JSONObject().put("categoria", it.categoria).put("limite", it.limite) }))
     .put("metas", JSONArray(dao.metas().first().map {
         JSONObject().put("id", it.id).put("nombre", it.nombre).put("objetivo", it.objetivo).put("ahorrado", it.ahorrado) }))
+    .put("deudas", JSONArray(dao.deudas().first().map {
+        JSONObject().put("id", it.id).put("acreedor", it.acreedor).put("monto", it.monto).put("pendiente", it.pendiente) }))
+    .put("pagos", JSONArray(dao.pagos().first().map {
+        JSONObject().put("id", it.id).put("nombre", it.nombre).put("valor", it.valor).put("fecha", it.fecha).put("mensual", it.mensual) }))
     .toString()
 
 private fun <T> JSONObject.lista(clave: String, crear: (JSONObject) -> T): List<T> =
@@ -35,9 +39,16 @@ suspend fun restaurarRespaldo(db: Base, texto: String) {
     }
     val presupuestos = j.lista("presupuestos") { Presupuesto(it.getString("categoria"), it.getLong("limite")) }
     val metas = j.lista("metas") { Meta(it.getLong("id"), it.getString("nombre"), it.getLong("objetivo"), it.getLong("ahorrado")) }
+    // Las copias anteriores no traen deudas ni pagos.
+    val deudas = if (!j.has("deudas")) emptyList() else j.lista("deudas") {
+        Deuda(it.getLong("id"), it.getString("acreedor"), it.getLong("monto"), it.getLong("pendiente")) }
+    val pagos = if (!j.has("pagos")) emptyList() else j.lista("pagos") {
+        Pago(it.getLong("id"), it.getString("nombre"), it.getLong("valor"), it.getString("fecha"), it.getBoolean("mensual")) }
     db.withTransaction {
         val dao = db.dao()
-        dao.vaciarCuentas(); dao.vaciarMovimientos(); dao.vaciarPresupuestos(); dao.vaciarMetas()
+        dao.vaciarCuentas(); dao.vaciarMovimientos(); dao.vaciarPresupuestos(); dao.vaciarMetas(); dao.vaciarDeudas(); dao.vaciarPagos()
+        deudas.forEach { dao.guardar(it) }
+        pagos.forEach { dao.guardar(it) }
         cuentas.forEach { dao.guardar(it) }
         movs.forEach { dao.guardar(it) }
         presupuestos.forEach { dao.guardar(it) }

@@ -7,6 +7,8 @@ Pendiente: categorías propias, ajustes, reembolsos, duplicar, etiquetas, compro
 
 Etapa 3 (parcial): presupuestos mensuales por categoría y metas de ahorro.
 
+Deudas con abonos y pagos programados. Pendiente: tarjetas de crédito.
+
 ## Arquitectura
 Compose + ViewModel + Room; reglas en `domain/`.
 
