@@ -17,8 +17,8 @@ import com.finanzas.personal.FinanzasViewModel
 import com.finanzas.personal.domain.*
 import java.time.YearMonth
 
-private val tonos = listOf(Color(0xFF2878D0), Color(0xFF25A875), Color(0xFFE6B94F), Color(0xFFE05260),
-    Color(0xFF8B6FD6), Color(0xFF788493))
+private val tonos = listOf(Color(0xFF6C45E0), Color(0xFF0FA3A3), Color(0xFFFFC857), Color(0xFFF0625D),
+    Color(0xFFE667AF), Color(0xFF788493))
 
 @Composable
 fun Estadisticas(vm: FinanzasViewModel, ocultar: Boolean) {
@@ -31,6 +31,9 @@ fun Estadisticas(vm: FinanzasViewModel, ocultar: Boolean) {
     val antes = total("Gasto", de(mes.minusMonths(1)))
     val exportar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
         if (it != null) vm.exportarCsv(it)
+    }
+    val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) {
+        if (it != null) vm.exportarPdf(it, mes.toString())
     }
     Pantalla("Estadísticas") {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -79,6 +82,7 @@ fun Estadisticas(vm: FinanzasViewModel, ocultar: Boolean) {
                 }
             }
         }
+        Button({ pdf.launch("informe-$mes.pdf") }) { Text("Informe del mes (PDF)") }
         OutlinedButton({ exportar.launch("finanzas-movimientos.csv") }) { Text("Exportar movimientos (CSV)") }
     }
 }

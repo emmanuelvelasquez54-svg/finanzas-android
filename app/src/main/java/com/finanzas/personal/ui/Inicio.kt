@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -61,8 +62,9 @@ fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
             Image(painterResource(R.drawable.ic_launcher), null, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)))
             Text("  Tu dinero, bajo control", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Surface(Modifier.fillMaxWidth(), color = Color(0xFF1D5FA8), contentColor = Color.White,
-            shape = RoundedCornerShape(24.dp)) {
+        Surface(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(
+            Brush.linearGradient(listOf(Color(0xFF6C45E0), Color(0xFF0B8585)))),
+            color = Color.Transparent, contentColor = Color.White) {
             Column(Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Saldo neto", Modifier.weight(1f))

@@ -23,6 +23,7 @@ fun Obligaciones(vm: FinanzasViewModel, ocultar: Boolean) {
     }
     Button({ deuda = Deuda(0, "", 0, 0) }) { Text("Agregar deuda") }
     Text("Pagos y suscripciones", style = MaterialTheme.typography.titleMedium)
+    Calendario(pagos)
     pagos.forEach { p ->
         Box(Modifier.clickable { pago = p }) {
             Tarjeta(p.nombre) {

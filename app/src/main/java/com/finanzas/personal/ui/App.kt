@@ -100,5 +100,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit, plan: @Composable () -> 
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.8.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.9.0 · Gratis, sin publicidad · COP") }
 }

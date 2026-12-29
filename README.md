@@ -9,7 +9,7 @@ Etapa 3 (parcial): presupuestos mensuales por categoría y metas de ahorro.
 
 Deudas con abonos y pagos programados. Tarjetas: compra = gasto; pago = transferencia a la tarjeta.
 
-Estadísticas mensuales y exportación CSV. Pendiente: PDF y Excel.
+Estadísticas mensuales y exportación CSV. Informe PDF y calendario de pagos. Pendiente: Excel.
 
 ## Arquitectura
 Compose + ViewModel + Room; reglas en `domain/`.

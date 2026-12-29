@@ -82,6 +82,17 @@ class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun exportarPdf(uri: Uri, mes: String) = viewModelScope.launch(Dispatchers.IO) {
+        val ok = runCatching {
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use {
+                informePdf(it, mes, dao.movimientos().first())
+            }
+        }.isSuccess
+        withContext(Dispatchers.Main) {
+            android.widget.Toast.makeText(getApplication(), if (ok) "PDF guardado" else "No se pudo crear el PDF", 1).show()
+        }
+    }
+
     fun exportar(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
         aviso = runCatching {
             val texto = crearRespaldo(dao)
