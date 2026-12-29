@@ -13,6 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.finanzas.personal.domain.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Dao
 interface FinanzasDao {
@@ -69,6 +70,17 @@ class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = db.dao()
     var aviso by mutableStateOf("")
         private set
+
+    fun exportarCsv(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
+        val ok = runCatching {
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use {
+                it.write(csv(dao.movimientos().first(), dao.cuentas().first()).toByteArray())
+            }
+        }.isSuccess
+        withContext(Dispatchers.Main) {
+            android.widget.Toast.makeText(getApplication(), if (ok) "CSV guardado" else "No se pudo exportar", 1).show()
+        }
+    }
 
     fun exportar(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
         aviso = runCatching {

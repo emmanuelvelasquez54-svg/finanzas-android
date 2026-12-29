@@ -60,7 +60,7 @@ fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () 
             composable("Inicio") { Inicio(vm, ocultar, onOcultar) }
             composable("Movimientos") { Movimientos(vm, ocultar) }
             composable("Cuentas") { Cuentas(vm, ocultar) }
-            composable("Estadísticas") { Vacio("Estadísticas", "Los gráficos llegan en la Etapa 4.") }
+            composable("Estadísticas") { Estadisticas(vm, ocultar) }
             composable("Más") { Mas(modo, onModo) { Planificacion(vm, ocultar); Obligaciones(vm, ocultar); Copia(vm) } }
         }
     }
@@ -100,5 +100,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit, plan: @Composable () -> 
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.7.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.8.0 · Gratis, sin publicidad · COP") }
 }
