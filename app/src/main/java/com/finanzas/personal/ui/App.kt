@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.*
-import com.finanzas.personal.domain.formatoCop
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.finanzas.personal.FinanzasViewModel
+import com.finanzas.personal.domain.*
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -26,6 +28,7 @@ private val destinos = listOf(
 
 @Composable
 fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () -> Unit) {
+    val vm: FinanzasViewModel = viewModel()
     val nav = rememberNavController()
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Inicio"
     var aviso by remember { mutableStateOf(false) }
@@ -54,23 +57,18 @@ fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () 
         floatingActionButtonPosition = FabPosition.Center
     ) { margen ->
         NavHost(nav, "Inicio", Modifier.padding(margen)) {
-            composable("Inicio") { Inicio(ocultar, onOcultar) }
-            composable("Movimientos") { Vacio("Movimientos", "Aún no hay movimientos.") }
-            composable("Cuentas") { Vacio("Cuentas", "Aún no hay cuentas.") }
-            composable("Estadísticas") { Vacio("Estadísticas", "Necesitamos movimientos para graficar.") }
+            composable("Inicio") { Inicio(vm, ocultar, onOcultar) }
+            composable("Movimientos") { Movimientos(vm, ocultar) }
+            composable("Cuentas") { Cuentas(vm, ocultar) }
+            composable("Estadísticas") { Vacio("Estadísticas", "Los gráficos llegan en la Etapa 4.") }
             composable("Más") { Mas(modo, onModo) }
         }
     }
-    if (aviso) AlertDialog(
-        onDismissRequest = { aviso = false },
-        confirmButton = { TextButton({ aviso = false }) { Text("Entendido") } },
-        title = { Text("Próximamente") },
-        text = { Text("El registro de movimientos llega en la Etapa 2.") }
-    )
+    if (aviso) FormMovimiento(vm, null) { aviso = false }
 }
 
 @Composable
-private fun Pantalla(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
+fun Pantalla(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -81,7 +79,7 @@ private fun Pantalla(titulo: String, contenido: @Composable ColumnScope.() -> Un
     }
 
 @Composable
-private fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
+fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(titulo, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -90,7 +88,13 @@ private fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Uni
     }
 
 @Composable
-private fun Inicio(ocultar: Boolean, onOcultar: () -> Unit) {
+private fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
+    val cuentas by vm.cuentas.collectAsState()
+    val movs by vm.movimientos.collectAsState()
+    val disponible = cuentas.sumOf { saldo(it, movs) }
+    val mes = movs.filter { it.fecha.startsWith(hoy().toString().take(7)) }
+    val ingresos = total("Ingreso", mes)
+    val gastos = total("Gasto", mes)
     val fecha = remember {
         LocalDate.now(ZoneId.of("America/Bogota"))
             .format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "CO")))
@@ -100,20 +104,21 @@ private fun Inicio(ocultar: Boolean, onOcultar: () -> Unit) {
         Text("Tu dinero, bajo control · $fecha", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Tarjeta("Saldo total") {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(valor(0), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+                Text(valor(disponible), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
                 IconButton(onOcultar) {
                     Icon(if (ocultar) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "Ocultar saldos")
                 }
             }
-            Text("Disponible ${valor(0)} · Reservado ${valor(0)}")
+            Text("Disponible ${valor(disponible)} · Reservado ${valor(0)}")
         }
         Tarjeta("Este mes") {
-            Text("Ingresos ${valor(0)}", color = Verde)
-            Text("Gastos ${valor(0)}", color = Rojo)
-            Text("Balance ${valor(0)}")
+            Text("Ingresos ${valor(ingresos)}", color = Verde)
+            Text("Gastos ${valor(gastos)}", color = Rojo)
+            Text("Balance ${valor(ingresos - gastos)}")
         }
         Tarjeta("Presupuestos") { Text("Todavía no has creado presupuestos.") }
-        Tarjeta("Últimos movimientos") { Text("Aquí verás tu actividad.") }
+        Tarjeta("Últimos movimientos") { if (movs.isEmpty()) Text("Aquí verás tu actividad.")
+            movs.take(5).forEach { Text("${it.fecha} · ${it.categoria} · ${valor(it.valor)}") } }
     }
 }
 
@@ -129,5 +134,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit) = Pantalla("Más") {
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.1.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.2.0 · Gratis, sin publicidad · COP") }
 }
