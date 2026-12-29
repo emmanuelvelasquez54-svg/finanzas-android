@@ -1,6 +1,6 @@
 package com.finanzas.personal.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -50,6 +50,7 @@ private fun Dialogo(titulo: String, valido: Boolean, cerrar: () -> Unit, guardar
     dismissButton = { TextButton(cerrar) { Text("Cancelar") } }
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Unit) {
     val cuentas by vm.cuentas.collectAsState()
@@ -75,19 +76,34 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
             if (transferencia) destino else null,
             if (transferencia) "Transferencia" else categoria, nota.trim(), fecha))
     }) {
-        Selector("Tipo", listOf("Gasto", "Ingreso", "Transferencia"), tipo) {
-            tipo = it
-            if (categoria == "Transferencia") categoria = "Otros"
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Gasto", "Ingreso", "Transferencia").forEach {
+                FilterChip(tipo == it, { tipo = it; if (categoria == "Transferencia") categoria = "Otros" }, { Text(it) })
+            }
         }
-        Campo("Valor (COP)", valor, true) { valor = it }
+        OutlinedTextField(valor, { valor = it.filter(Char::isDigit).take(13) }, Modifier.fillMaxWidth(),
+            prefix = { Text("$ ") }, placeholder = { Text("0") }, singleLine = true,
+            textStyle = MaterialTheme.typography.displaySmall,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         Selector("Cuenta", cuentas.map { it.nombre }, nombre(origen) ?: "") { n ->
             origen = cuentas.first { it.nombre == n }.id
         }
         if (transferencia) Selector("Hacia", cuentas.filter { it.id != origen }.map { it.nombre },
             nombre(destino) ?: "Elegir") { n -> destino = cuentas.first { it.nombre == n }.id }
-        else Selector("Categoría", listOf("Comida", "Transporte", "Hogar", "Servicios", "Salud",
-            "Educación", "Ocio", "Salario", "Otros"), categoria) { categoria = it }
-        Campo("Fecha (AAAA-MM-DD)", fecha) { fecha = it }
+        else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            categorias.forEach { (n, icono) ->
+                FilterChip(categoria == n, { categoria = n }, { Text(n) }, leadingIcon = { Icon(icono, null) })
+            }
+        }
+        var calendario by remember { mutableStateOf(false) }
+        OutlinedButton({ calendario = true }, Modifier.fillMaxWidth()) { Text("Fecha: $fecha") }
+        if (calendario) {
+            val estado = rememberDatePickerState(LocalDate.parse(fecha).toEpochDay() * 86_400_000)
+            DatePickerDialog({ calendario = false }, { TextButton({
+                estado.selectedDateMillis?.let { fecha = LocalDate.ofEpochDay(it / 86_400_000).toString() }
+                calendario = false
+            }) { Text("Aceptar") } }) { DatePicker(estado) }
+        }
         Campo("Descripción (opcional)", nota) { nota = it }
         if (previo != null) TextButton({
             if (confirmar) { vm.borrar(previo); cerrar() } else confirmar = true
@@ -111,14 +127,7 @@ fun Movimientos(vm: FinanzasViewModel, ocultar: Boolean) {
         }
         if (lista.isEmpty()) Text("No hay movimientos para mostrar.")
         lista.forEach { m ->
-            Box(Modifier.clickable { editar = m }) {
-                Tarjeta("${m.fecha} · ${cuentas.find { it.id == m.cuentaId }?.nombre ?: ""}") {
-                    Text(m.descripcion.ifBlank { m.categoria })
-                    Text("${m.tipo} · ${dinero(m.valor, ocultar)}",
-                        color = when (m.tipo) { "Ingreso" -> Verde; "Gasto" -> Rojo
-                            else -> MaterialTheme.colorScheme.primary })
-                }
-            }
+            Fila(m, cuentas.find { it.id == m.cuentaId }?.nombre ?: "", ocultar) { editar = m }
         }
     }
     editar?.let { FormMovimiento(vm, it) { editar = null } }

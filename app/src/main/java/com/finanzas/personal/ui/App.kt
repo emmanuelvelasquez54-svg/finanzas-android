@@ -88,41 +88,6 @@ fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) =
     }
 
 @Composable
-private fun Inicio(vm: FinanzasViewModel, ocultar: Boolean, onOcultar: () -> Unit) {
-    val cuentas by vm.cuentas.collectAsState()
-    val movs by vm.movimientos.collectAsState()
-    val disponible = cuentas.sumOf { saldo(it, movs) }
-    val mes = movs.filter { it.fecha.startsWith(hoy().toString().take(7)) }
-    val ingresos = total("Ingreso", mes)
-    val gastos = total("Gasto", mes)
-    val fecha = remember {
-        LocalDate.now(ZoneId.of("America/Bogota"))
-            .format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "CO")))
-    }
-    fun valor(v: Long) = if (ocultar) "••••••" else formatoCop(v)
-    Pantalla("Finanzas") {
-        Text("Tu dinero, bajo control · $fecha", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Tarjeta("Saldo total") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(valor(disponible), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
-                IconButton(onOcultar) {
-                    Icon(if (ocultar) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "Ocultar saldos")
-                }
-            }
-            Text("Disponible ${valor(disponible)} · Reservado ${valor(0)}")
-        }
-        Tarjeta("Este mes") {
-            Text("Ingresos ${valor(ingresos)}", color = Verde)
-            Text("Gastos ${valor(gastos)}", color = Rojo)
-            Text("Balance ${valor(ingresos - gastos)}")
-        }
-        Tarjeta("Presupuestos") { Text("Todavía no has creado presupuestos.") }
-        Tarjeta("Últimos movimientos") { if (movs.isEmpty()) Text("Aquí verás tu actividad.")
-            movs.take(5).forEach { Text("${it.fecha} · ${it.categoria} · ${valor(it.valor)}") } }
-    }
-}
-
-@Composable
 private fun Vacio(titulo: String, mensaje: String) = Pantalla(titulo) { Tarjeta("Sin datos") { Text(mensaje) } }
 
 @Composable
@@ -134,5 +99,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit) = Pantalla("Más") {
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.2.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.3.0 · Gratis, sin publicidad · COP") }
 }
