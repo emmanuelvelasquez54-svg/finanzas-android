@@ -11,8 +11,17 @@ android {
         applicationId = "com.finanzas.personal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
+    }
+    signingConfigs.getByName("debug") {
+        System.getenv("CLAVE_ARCHIVO")?.let {
+            storeFile = file(it)
+            storeType = "pkcs12"
+            storePassword = System.getenv("CLAVE_PASSWORD")
+            keyAlias = "finanzas"
+            keyPassword = System.getenv("CLAVE_PASSWORD")
+        }
     }
     buildFeatures { compose = true }
     compileOptions {

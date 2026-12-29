@@ -1,6 +1,9 @@
 package com.finanzas.personal
 
 import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.*
@@ -22,6 +25,10 @@ interface FinanzasDao {
     @Upsert suspend fun guardar(p: Presupuesto)
     @Upsert suspend fun guardar(m: Meta)
     @Delete suspend fun borrar(p: Presupuesto)
+    @Query("DELETE FROM Cuenta") suspend fun vaciarCuentas()
+    @Query("DELETE FROM Movimiento") suspend fun vaciarMovimientos()
+    @Query("DELETE FROM Presupuesto") suspend fun vaciarPresupuestos()
+    @Query("DELETE FROM Meta") suspend fun vaciarMetas()
 }
 
 @Database(entities = [Cuenta::class, Movimiento::class, Presupuesto::class, Meta::class], version = 2, exportSchema = false)
@@ -35,7 +42,24 @@ private val migracion = object : Migration(1, 2) {
 }
 
 class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
-    private val dao = Room.databaseBuilder(app, Base::class.java, "finanzas.db").addMigrations(migracion).build().dao()
+    private val db = Room.databaseBuilder(app, Base::class.java, "finanzas.db").addMigrations(migracion).build()
+    private val dao = db.dao()
+    var aviso by mutableStateOf("")
+        private set
+
+    fun exportar(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
+        aviso = runCatching {
+            val texto = crearRespaldo(dao)
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(texto.toByteArray()) }
+        }.fold({ "Copia guardada." }, { "No se pudo guardar la copia." })
+    }
+
+    fun importar(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
+        aviso = runCatching {
+            val texto = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+            restaurarRespaldo(db, texto)
+        }.fold({ "Datos restaurados." }, { "Archivo no válido; no se cambió nada." })
+    }
     val cuentas = dao.cuentas().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val movimientos = dao.movimientos().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val presupuestos = dao.presupuestos().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
