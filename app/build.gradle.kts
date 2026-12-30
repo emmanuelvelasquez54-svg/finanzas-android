@@ -11,8 +11,8 @@ android {
         applicationId = "com.finanzas.personal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.10.0"
     }
     signingConfigs.getByName("debug") {
         System.getenv("CLAVE_ARCHIVO")?.let {
@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.icons)
     implementation(libs.activity)
     implementation(libs.navigation)
+    implementation(libs.work)
     implementation(libs.room)
     ksp(libs.roomc)
     implementation(libs.viewmodel)

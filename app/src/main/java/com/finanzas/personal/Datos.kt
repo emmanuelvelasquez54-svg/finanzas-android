@@ -65,8 +65,14 @@ private val migracion4 = object : Migration(3, 4) {
     }
 }
 
+@Volatile private var base: Base? = null
+fun abrirBase(c: android.content.Context): Base = base ?: synchronized(Base::class) {
+    base ?: Room.databaseBuilder(c.applicationContext, Base::class.java, "finanzas.db")
+        .addMigrations(migracion, migracion3, migracion4).build().also { base = it }
+}
+
 class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
-    private val db = Room.databaseBuilder(app, Base::class.java, "finanzas.db").addMigrations(migracion, migracion3, migracion4).build()
+    private val db = abrirBase(app)
     private val dao = db.dao()
     var aviso by mutableStateOf("")
         private set

@@ -10,6 +10,11 @@ import com.finanzas.personal.ui.App
 import com.finanzas.personal.ui.TemaFinanzas
 
 class MainActivity : ComponentActivity() {
+    override fun onStop() {
+        super.onStop()
+        refrescarWidget(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

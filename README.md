@@ -11,6 +11,8 @@ Deudas con abonos y pagos programados. Tarjetas: compra = gasto; pago = transfer
 
 Estadísticas mensuales y exportación CSV. Informe PDF y calendario de pagos. Pendiente: Excel.
 
+Avisos diarios de pagos y widget.
+
 ## Arquitectura
 Compose + ViewModel + Room; reglas en `domain/`.
 

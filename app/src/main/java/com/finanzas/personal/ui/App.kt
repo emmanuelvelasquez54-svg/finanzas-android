@@ -31,7 +31,10 @@ fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () 
     val vm: FinanzasViewModel = viewModel()
     val nav = rememberNavController()
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Inicio"
-    var aviso by remember { mutableStateOf(false) }
+    val actividad = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    var aviso by androidx.compose.runtime.saveable.rememberSaveable {
+        mutableStateOf(actividad?.intent?.getBooleanExtra("nuevo", false) == true)
+    }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -61,7 +64,7 @@ fun App(modo: String, onModo: (String) -> Unit, ocultar: Boolean, onOcultar: () 
             composable("Movimientos") { Movimientos(vm, ocultar) }
             composable("Cuentas") { Cuentas(vm, ocultar) }
             composable("Estadísticas") { Estadisticas(vm, ocultar) }
-            composable("Más") { Mas(modo, onModo) { Planificacion(vm, ocultar); Obligaciones(vm, ocultar); Copia(vm) } }
+            composable("Más") { Mas(modo, onModo) { Planificacion(vm, ocultar); Obligaciones(vm, ocultar); Avisos(); Copia(vm) } }
         }
     }
     if (aviso) FormMovimiento(vm, null) { aviso = false }
@@ -100,5 +103,5 @@ private fun Mas(modo: String, onModo: (String) -> Unit, plan: @Composable () -> 
             }
         }
     }
-    Tarjeta("Acerca de") { Text("Finanzas 0.9.0 · Gratis, sin publicidad · COP") }
+    Tarjeta("Acerca de") { Text("Finanzas 0.10.0 · Gratis, sin publicidad · COP") }
 }
