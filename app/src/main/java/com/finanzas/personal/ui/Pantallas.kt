@@ -1,5 +1,7 @@
 package com.finanzas.personal.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Label
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -101,7 +103,7 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
             nombre(destino) ?: "Elegir") { n -> destino = cuentas.first { it.nombre == n }.id }
         else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (categorias.keys + propias.map { it.nombre }).forEach { n ->
-                val icono = categorias[n] ?: androidx.compose.material.icons.Icons.Filled.Label
+                val icono = categorias[n] ?: Icons.Filled.Label
                 FilterChip(categoria == n, { categoria = n }, { Text(n) }, leadingIcon = { Icon(icono, null) })
             }
         }
