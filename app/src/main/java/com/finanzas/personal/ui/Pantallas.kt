@@ -73,6 +73,9 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
     var categoria by remember { mutableStateOf(previo?.categoria ?: "Otros") }
     var nota by remember { mutableStateOf(previo?.descripcion ?: "") }
     var fecha by remember { mutableStateOf(previo?.fecha ?: hoy().toString()) }
+    var cuotas by remember { mutableStateOf(previo?.cuotas?.toString() ?: "1") }
+    val propias by vm.categoriasPropias.collectAsState()
+    val conCuotas = tipo == "Gasto" && cuentas.find { it.id == origen }?.tipo == TARJETA
     var confirmar by remember { mutableStateOf(false) }
     val transferencia = tipo == "Transferencia"
     val valido = (valor.toLongOrNull() ?: 0) > 0 && runCatching { LocalDate.parse(fecha) }.isSuccess &&
@@ -80,7 +83,7 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
     Dialogo(if (previo == null) "Nuevo movimiento" else "Editar movimiento", valido, cerrar, {
         vm.guardar(Movimiento(previo?.id ?: 0, tipo, valor.toLong(), origen,
             if (transferencia) destino else null,
-            if (transferencia) "Transferencia" else categoria, nota.trim(), fecha))
+            if (transferencia) "Transferencia" else categoria, nota.trim(), fecha, if (conCuotas) (cuotas.toIntOrNull() ?: 1).coerceIn(1, 60) else 1))
     }) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Gasto", "Ingreso", "Transferencia").forEach {
@@ -97,7 +100,8 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
         if (transferencia) Selector("Hacia", cuentas.filter { it.id != origen }.map { it.nombre },
             nombre(destino) ?: "Elegir") { n -> destino = cuentas.first { it.nombre == n }.id }
         else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            categorias.forEach { (n, icono) ->
+            (categorias.keys + propias.map { it.nombre }).forEach { n ->
+                val icono = categorias[n] ?: androidx.compose.material.icons.Icons.Filled.Label
                 FilterChip(categoria == n, { categoria = n }, { Text(n) }, leadingIcon = { Icon(icono, null) })
             }
         }
@@ -110,6 +114,7 @@ fun FormMovimiento(vm: FinanzasViewModel, previo: Movimiento?, cerrar: () -> Uni
                 calendario = false
             }) { Text("Aceptar") } }) { DatePicker(estado) }
         }
+        if (conCuotas) Campo("Cuotas (1 a 60)", cuotas, true) { cuotas = it.take(2) }
         Campo("Descripción (opcional)", nota) { nota = it }
         if (previo != null) TextButton({
             if (confirmar) { vm.borrar(previo); cerrar() } else confirmar = true

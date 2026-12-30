@@ -18,7 +18,8 @@ data class Cuenta(
 data class Movimiento(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val tipo: String, val valor: Long, val cuentaId: Long, val destinoId: Long?,
-    val categoria: String, val descripcion: String, val fecha: String
+    val categoria: String, val descripcion: String, val fecha: String,
+    @ColumnInfo(defaultValue = "1") val cuotas: Int = 1
 )
 
 fun saldo(c: Cuenta, movs: List<Movimiento>): Long = c.saldoInicial + movs.sumOf {

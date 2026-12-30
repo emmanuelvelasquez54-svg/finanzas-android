@@ -10,8 +10,14 @@ import com.finanzas.personal.ui.App
 import com.finanzas.personal.ui.TemaFinanzas
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        com.finanzas.personal.ui.alVolver()
+    }
+
     override fun onStop() {
         super.onStop()
+        com.finanzas.personal.ui.alSalir()
         refrescarWidget(this)
     }
 
@@ -24,12 +30,14 @@ class MainActivity : ComponentActivity() {
             var ocultar by remember { mutableStateOf(prefs.getBoolean("ocultar", false)) }
             val oscuro = when (modo) { "Claro" -> false; "Oscuro" -> true; else -> isSystemInDarkTheme() }
             TemaFinanzas(oscuro) {
+                com.finanzas.personal.ui.Candado {
                 App(
                     modo = modo,
                     onModo = { modo = it; prefs.edit().putString("tema", it).apply() },
                     ocultar = ocultar,
                     onOcultar = { ocultar = !ocultar; prefs.edit().putBoolean("ocultar", ocultar).apply() }
                 )
+                }
             }
         }
     }

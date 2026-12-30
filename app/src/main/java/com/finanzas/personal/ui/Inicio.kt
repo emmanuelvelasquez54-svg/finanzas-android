@@ -35,7 +35,7 @@ fun Fila(m: Movimiento, cuenta: String, ocultar: Boolean, onClick: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center) {
-                Icon(categorias[m.categoria] ?: Icons.Filled.SwapHoriz, null, tint = color)
+                Icon(categorias[m.categoria] ?: if (m.tipo == "Transferencia") Icons.Filled.SwapHoriz else Icons.Filled.Label, null, tint = color)
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(m.descripcion.ifBlank { m.categoria }, maxLines = 1, fontWeight = FontWeight.Medium)

@@ -1,7 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
     android:padding="14dp" android:background="@drawable/fondo_widget">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldo neto" android:textColor="#E9E2FF"/>
+    <TextView android:id="@+id/titulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldo neto" android:textColor="#E9E2FF"/>
     <TextView android:id="@+id/saldo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"/>
     <TextView android:id="@+id/pago" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E9E2FF" android:maxLines="1"/>
     <TextView android:id="@+id/nuevo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Registrar" android:textColor="#FFC857" android:textSize="16sp" android:paddingTop="8dp"/>

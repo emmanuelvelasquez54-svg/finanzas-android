@@ -14,7 +14,7 @@ suspend fun crearRespaldo(dao: FinanzasDao): String = JSONObject()
     .put("movimientos", JSONArray(dao.movimientos().first().map {
         JSONObject().put("id", it.id).put("tipo", it.tipo).put("valor", it.valor).put("cuenta", it.cuentaId)
             .put("destino", it.destinoId ?: 0L).put("categoria", it.categoria)
-            .put("descripcion", it.descripcion).put("fecha", it.fecha) }))
+            .put("descripcion", it.descripcion).put("fecha", it.fecha).put("cuotas", it.cuotas) }))
     .put("presupuestos", JSONArray(dao.presupuestos().first().map {
         JSONObject().put("categoria", it.categoria).put("limite", it.limite) }))
     .put("metas", JSONArray(dao.metas().first().map {
@@ -23,6 +23,7 @@ suspend fun crearRespaldo(dao: FinanzasDao): String = JSONObject()
         JSONObject().put("id", it.id).put("acreedor", it.acreedor).put("monto", it.monto).put("pendiente", it.pendiente) }))
     .put("pagos", JSONArray(dao.pagos().first().map {
         JSONObject().put("id", it.id).put("nombre", it.nombre).put("valor", it.valor).put("fecha", it.fecha).put("mensual", it.mensual) }))
+    .put("categorias", JSONArray(dao.categorias().first().map { JSONObject().put("nombre", it.nombre) }))
     .toString()
 
 private fun <T> JSONObject.lista(clave: String, crear: (JSONObject) -> T): List<T> =
@@ -37,7 +38,7 @@ suspend fun restaurarRespaldo(db: Base, texto: String) {
     val movs = j.lista("movimientos") {
         Movimiento(it.getLong("id"), it.getString("tipo"), it.getLong("valor"), it.getLong("cuenta"),
             it.getLong("destino").takeIf { d -> d != 0L }, it.getString("categoria"),
-            it.getString("descripcion"), it.getString("fecha"))
+            it.getString("descripcion"), it.getString("fecha"), it.optInt("cuotas", 1))
     }
     val presupuestos = j.lista("presupuestos") { Presupuesto(it.getString("categoria"), it.getLong("limite")) }
     val metas = j.lista("metas") { Meta(it.getLong("id"), it.getString("nombre"), it.getLong("objetivo"), it.getLong("ahorrado")) }
@@ -46,9 +47,11 @@ suspend fun restaurarRespaldo(db: Base, texto: String) {
         Deuda(it.getLong("id"), it.getString("acreedor"), it.getLong("monto"), it.getLong("pendiente")) }
     val pagos = if (!j.has("pagos")) emptyList() else j.lista("pagos") {
         Pago(it.getLong("id"), it.getString("nombre"), it.getLong("valor"), it.getString("fecha"), it.getBoolean("mensual")) }
+    val propias = if (!j.has("categorias")) emptyList() else j.lista("categorias") { Categoria(it.getString("nombre")) }
     db.withTransaction {
         val dao = db.dao()
-        dao.vaciarCuentas(); dao.vaciarMovimientos(); dao.vaciarPresupuestos(); dao.vaciarMetas(); dao.vaciarDeudas(); dao.vaciarPagos()
+        dao.vaciarCuentas(); dao.vaciarMovimientos(); dao.vaciarPresupuestos(); dao.vaciarMetas(); dao.vaciarDeudas(); dao.vaciarPagos(); dao.vaciarCategorias()
+        propias.forEach { dao.guardar(it) }
         deudas.forEach { dao.guardar(it) }
         pagos.forEach { dao.guardar(it) }
         cuentas.forEach { dao.guardar(it) }

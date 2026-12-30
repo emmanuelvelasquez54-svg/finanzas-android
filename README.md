@@ -13,6 +13,12 @@ Estadísticas mensuales y exportación CSV. Informe PDF y calendario de pagos. P
 
 Avisos diarios de pagos y widget.
 
+PIN y huella (no cifra la base de datos).
+
+Categorías propias y cuotas sin intereses.
+
+Widgets de saldo, presupuesto y ahorro.
+
 ## Arquitectura
 Compose + ViewModel + Room; reglas en `domain/`.
 

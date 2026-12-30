@@ -22,6 +22,7 @@ fun Cuentas(vm: FinanzasViewModel, ocultar: Boolean) {
                     if (c.tipo == TARJETA) {
                         Text("Deuda ${dinero(-s, ocultar)}", style = MaterialTheme.typography.headlineSmall)
                         Text("Disponible ${dinero(c.cupo + s, ocultar)} de ${dinero(c.cupo, ocultar)}")
+                        Text("Cuotas de este mes, sin intereses: ${dinero(movs.filter { it.cuentaId == c.id && it.tipo == "Gasto" }.sumOf { cuotaDelMes(it, java.time.YearMonth.from(hoy())) }, ocultar)}")
                         Text("Corte ${proxima(c.corte, hoy())} · Pago ${proxima(c.pago, hoy())}")
                     } else Text(dinero(s, ocultar), style = MaterialTheme.typography.headlineSmall)
                 }

@@ -33,6 +33,7 @@ fun Planificacion(vm: FinanzasViewModel, ocultar: Boolean) {
     val presupuestos by vm.presupuestos.collectAsState()
     val metas by vm.metas.collectAsState()
     val movs by vm.movimientos.collectAsState()
+    val propias by vm.categoriasPropias.collectAsState()
     var categoria by remember { mutableStateOf<String?>(null) }
     var meta by remember { mutableStateOf<Meta?>(null) }
     val mes = movs.filter { it.tipo == "Gasto" && it.fecha.startsWith(hoy().toString().take(7)) }
@@ -53,7 +54,7 @@ fun Planificacion(vm: FinanzasViewModel, ocultar: Boolean) {
         val previo = presupuestos.find { it.categoria == elegida }
         Dialogo("Presupuesto mensual", (limite.toLongOrNull() ?: 0) > 0, { categoria = null },
             { vm.guardar(Presupuesto(elegida, limite.toLong())) }) {
-            Selector("Categoría", categorias.keys.filter { it != "Salario" }, elegida) { elegida = it }
+            Selector("Categoría", categorias.keys.filter { it != "Salario" } + propias.map { it.nombre }, elegida) { elegida = it }
             Campo("Límite (COP)", limite, true) { limite = it }
             if (previo != null) TextButton({ vm.borrar(previo); categoria = null }) {
                 Text("Eliminar presupuesto", color = Rojo)

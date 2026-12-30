@@ -27,6 +27,10 @@ interface FinanzasDao {
     @Upsert suspend fun guardar(p: Presupuesto)
     @Upsert suspend fun guardar(m: Meta)
     @Delete suspend fun borrar(p: Presupuesto)
+    @Query("SELECT * FROM Categoria ORDER BY nombre") fun categorias(): Flow<List<Categoria>>
+    @Upsert suspend fun guardar(c: Categoria)
+    @Delete suspend fun borrar(c: Categoria)
+    @Query("DELETE FROM Categoria") suspend fun vaciarCategorias()
     @Query("SELECT * FROM Deuda ORDER BY acreedor") fun deudas(): Flow<List<Deuda>>
     @Query("SELECT * FROM Pago ORDER BY fecha") fun pagos(): Flow<List<Pago>>
     @Upsert suspend fun guardar(d: Deuda)
@@ -40,7 +44,7 @@ interface FinanzasDao {
     @Query("DELETE FROM Meta") suspend fun vaciarMetas()
 }
 
-@Database(entities = [Cuenta::class, Movimiento::class, Presupuesto::class, Meta::class, Deuda::class, Pago::class], version = 4, exportSchema = false)
+@Database(entities = [Cuenta::class, Movimiento::class, Presupuesto::class, Meta::class, Deuda::class, Pago::class, Categoria::class], version = 5, exportSchema = false)
 abstract class Base : RoomDatabase() { abstract fun dao(): FinanzasDao }
 
 private val migracion = object : Migration(1, 2) {
@@ -65,10 +69,17 @@ private val migracion4 = object : Migration(3, 4) {
     }
 }
 
+private val migracion5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `Movimiento` ADD COLUMN `cuotas` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `Categoria` (`nombre` TEXT NOT NULL, PRIMARY KEY(`nombre`))")
+    }
+}
+
 @Volatile private var base: Base? = null
 fun abrirBase(c: android.content.Context): Base = base ?: synchronized(Base::class) {
     base ?: Room.databaseBuilder(c.applicationContext, Base::class.java, "finanzas.db")
-        .addMigrations(migracion, migracion3, migracion4).build().also { base = it }
+        .addMigrations(migracion, migracion3, migracion4, migracion5).build().also { base = it }
 }
 
 class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
@@ -142,6 +153,9 @@ class FinanzasViewModel(app: Application) : AndroidViewModel(app) {
             else dao.borrar(p)
         }
     }
+    val categoriasPropias = dao.categorias().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    fun guardar(c: Categoria) = viewModelScope.launch { dao.guardar(c) }
+    fun borrar(c: Categoria) = viewModelScope.launch { dao.borrar(c) }
     fun guardar(c: Cuenta) = viewModelScope.launch { dao.guardar(c) }
     fun guardar(m: Movimiento) = viewModelScope.launch { dao.guardar(m) }
     fun borrar(m: Movimiento) = viewModelScope.launch { dao.borrar(m) }

@@ -19,7 +19,8 @@ class FinanzasWidget : AppWidgetProvider() {
                 val dao = abrirBase(c).dao()
                 val movs = dao.movimientos().first()
                 val neto = dao.cuentas().first().sumOf { saldo(it, movs) }
-                val oculto = c.getSharedPreferences("ajustes", Context.MODE_PRIVATE).getBoolean("ocultar", false)
+                val ajustes = c.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+                val oculto = ajustes.getBoolean("ocultar", false) || ajustes.contains("pin")
                 val pago = dao.pagos().first().firstOrNull()
                 val v = RemoteViews(c.packageName, R.layout.widget)
                 v.setTextViewText(R.id.saldo, if (oculto) "••••••" else formatoCop(neto))
@@ -37,7 +38,9 @@ class FinanzasWidget : AppWidgetProvider() {
 }
 
 fun refrescarWidget(c: Context) {
-    val ids = AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, FinanzasWidget::class.java))
-    c.sendBroadcast(Intent(c, FinanzasWidget::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+    listOf(FinanzasWidget::class.java, PresupuestoWidget::class.java, AhorroWidget::class.java).forEach { clase ->
+        val ids = AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, clase))
+        if (ids.isNotEmpty()) c.sendBroadcast(Intent(c, clase).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+    }
 }
